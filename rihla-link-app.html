@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rihla Link — Live Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&family=Noto+Kufi+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#241019;
+  --wine:#7A1245;
+  --wine-deep:#5A0D35;
+  --rose:#D6336C;
+  --rose-soft:#F2A6C0;
+  --blush:#F8DEE6;
+  --sand:#FBF3EC;
+  --cream:#FFFDF9;
+  --gold:#C9A227;
+  --gold-soft:#E9D9A6;
+  --green:#3F8F5F;
+  --amber:#B8790A;
+  --red:#B5223B;
+  --line:rgba(36,16,25,0.12);
+  --shadow:0 20px 50px -20px rgba(122,18,69,0.35);
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--sand);color:var(--ink);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;}
+h1,h2,h3,h4{font-family:'Fraunces',serif;margin:0;letter-spacing:-0.01em;}
+[dir="rtl"] h1,[dir="rtl"] h2,[dir="rtl"] h3,[dir="rtl"] h4,[dir="rtl"] body{font-family:'Noto Kufi Arabic','Inter',sans-serif;}
+.mono{font-family:'Space Mono',monospace;}
+button{font-family:inherit;cursor:pointer;}
+input,select{font-family:inherit;}
+
+/* ---------- shell / tab switcher ---------- */
+.shell{max-width:1180px;margin:0 auto;padding:20px 20px 60px;}
+.top-tabs{
+  position:sticky;top:0;z-index:50;
+  display:flex;gap:8px;padding:14px 0 16px;background:var(--sand);
+  border-bottom:1px solid var(--line);margin-bottom:26px;flex-wrap:wrap;
+  align-items:center;justify-content:space-between;
+}
+.brand-mini{display:flex;align-items:center;gap:8px;font-family:'Fraunces',serif;font-weight:600;color:var(--wine-deep);font-size:1.1rem;}
+.brand-mini .dot{width:9px;height:9px;border-radius:50%;background:var(--rose);}
+.tabs{display:flex;gap:6px;background:var(--blush);padding:5px;border-radius:12px;}
+.tab-btn{
+  border:none;background:transparent;padding:9px 16px;border-radius:9px;
+  font-weight:700;font-size:0.85rem;color:var(--wine-deep);opacity:0.6;
+  transition:all .18s ease;
+}
+.tab-btn.active{background:var(--wine-deep);color:var(--cream);opacity:1;box-shadow:0 8px 18px -8px rgba(90,13,53,0.5);}
+.lang-switch{display:flex;gap:4px;}
+.lang-btn{border:1px solid var(--line);background:var(--cream);padding:7px 11px;border-radius:8px;font-size:0.78rem;font-weight:700;color:var(--ink);opacity:0.55;}
+.lang-btn.active{opacity:1;border-color:var(--wine);color:var(--wine-deep);background:var(--blush);}
+
+/* ---------- device frames ---------- */
+.stage{display:flex;justify-content:center;}
+.kiosk-frame{
+  width:100%;max-width:520px;background:linear-gradient(160deg,#2b2b2f,#17171a);
+  border-radius:34px;padding:16px;box-shadow:var(--shadow);
+}
+.kiosk-screen{
+  background:var(--cream);border-radius:22px;min-height:640px;
+  padding:30px 26px;position:relative;overflow:hidden;display:flex;flex-direction:column;
+}
+.kiosk-brand-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+.kiosk-clock{font-family:'Space Mono',monospace;font-size:0.72rem;opacity:0.55;}
+
+.phone-frame{
+  width:100%;max-width:380px;background:linear-gradient(160deg,#2b2b2f,#17171a);
+  border-radius:42px;padding:14px;box-shadow:var(--shadow);
+}
+.phone-screen{
+  background:var(--sand);border-radius:30px;min-height:680px;
+  padding:0 0 20px;position:relative;overflow:hidden;display:flex;flex-direction:column;
+}
+.phone-notch{width:90px;height:22px;background:#17171a;border-radius:0 0 14px 14px;margin:0 auto;}
+.phone-body{padding:18px 20px 0;flex:1;display:flex;flex-direction:column;}
+
+.op-console{width:100%;}
+
+/* ---------- generic bits ---------- */
+.eyebrow{font-family:'Space Mono',monospace;text-transform:uppercase;letter-spacing:0.14em;font-size:0.68rem;font-weight:700;color:var(--wine);}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 20px;border-radius:11px;font-weight:700;font-size:0.88rem;border:1px solid transparent;transition:transform .15s ease;width:100%;}
+.btn:active{transform:scale(0.98);}
+.btn-primary{background:var(--rose);color:var(--cream);box-shadow:0 12px 26px -12px rgba(214,51,108,0.6);}
+.btn-secondary{background:var(--wine-deep);color:var(--cream);}
+.btn-ghost{background:transparent;border-color:var(--ink);color:var(--ink);}
+.btn-outline{background:var(--cream);border-color:var(--line);color:var(--wine-deep);}
+.btn[disabled]{opacity:0.4;pointer-events:none;}
+.btn-row{display:flex;gap:10px;}
+.btn-row .btn{width:auto;flex:1;}
+
+.card-surface{background:var(--cream);border:1px solid var(--line);border-radius:16px;padding:18px;}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:0.68rem;font-weight:700;font-family:'Space Mono',monospace;text-transform:uppercase;letter-spacing:0.06em;}
+.pill-green{background:rgba(63,143,95,0.14);color:var(--green);}
+.pill-amber{background:rgba(184,121,10,0.14);color:var(--amber);}
+.pill-red{background:rgba(181,34,59,0.14);color:var(--red);}
+.pill-wine{background:var(--blush);color:var(--wine-deep);}
+
+.step-track{display:flex;gap:5px;margin-bottom:20px;}
+.step-track span{flex:1;height:4px;border-radius:3px;background:var(--line);}
+.step-track span.done{background:var(--rose);}
+
+.scan-box{border:2px dashed var(--rose-soft);border-radius:16px;height:150px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;background:var(--blush);margin:16px 0;}
+.scan-line{position:absolute;left:0;right:0;height:3px;background:var(--rose);box-shadow:0 0 14px 2px var(--rose);animation:scan 1.4s ease-in-out infinite;}
+@keyframes scan{0%{top:6%}50%{top:92%}100%{top:6%}}
+.scan-box.done{background:var(--sand);border-style:solid;border-color:var(--green);}
+
+.data-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:0.88rem;}
+.data-row:last-child{border-bottom:none;}
+.data-row .k{opacity:0.6;}
+.data-row .v{font-weight:700;}
+
+.opt-card{border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:border-color .15s;}
+.opt-card.selected{border-color:var(--rose);background:var(--blush);}
+.opt-card .top{display:flex;justify-content:space-between;align-items:center;font-weight:700;}
+.opt-card .sub{font-size:0.78rem;opacity:0.65;margin-top:4px;}
+.opt-card .price{font-family:'Space Mono',monospace;color:var(--wine-deep);font-weight:700;}
+
+.ticket-mini{background:linear-gradient(155deg,var(--wine-deep),var(--wine) 60%,var(--rose) 130%);color:var(--cream);border-radius:16px;padding:20px;margin:14px 0;}
+.ticket-mini .row{display:flex;justify-content:space-between;font-size:0.8rem;padding:5px 0;opacity:0.92;}
+.ticket-mini .row.strong{font-weight:700;font-size:0.95rem;}
+.ticket-mini hr{border:none;border-top:1px dashed rgba(255,255,255,0.35);margin:10px 0;}
+
+.center-msg{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;}
+.spinner{width:46px;height:46px;border-radius:50%;border:4px solid var(--blush);border-top-color:var(--rose);animation:spin 0.9s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--cream);padding:12px 20px;border-radius:10px;font-size:0.85rem;font-weight:600;z-index:999;box-shadow:0 12px 30px -10px rgba(0,0,0,0.4);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(-6px);}
+
+/* app mode */
+.app-header{display:flex;justify-content:space-between;align-items:center;padding:16px 0;}
+.app-header h3{font-size:1.05rem;}
+.balance-card{background:linear-gradient(155deg,var(--wine-deep),var(--wine) 65%,var(--rose) 130%);color:var(--cream);border-radius:18px;padding:22px;margin-bottom:16px;}
+.balance-card .amt{font-family:'Fraunces',serif;font-size:2.1rem;font-weight:600;margin-top:4px;}
+.quick-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0;}
+.qa-btn{background:var(--cream);border:1px solid var(--line);border-radius:12px;padding:10px 4px;font-size:0.68rem;font-weight:700;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--wine-deep);}
+.qa-btn .ic{width:30px;height:30px;border-radius:50%;background:var(--blush);display:flex;align-items:center;justify-content:center;}
+
+.list-item{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:0.85rem;}
+.list-item:last-child{border-bottom:none;}
+.list-item .meta{opacity:0.55;font-size:0.72rem;margin-top:2px;}
+
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;font-size:0.76rem;}
+.bar-row .lbl{width:78px;flex-shrink:0;opacity:0.7;}
+.bar-track{flex:1;height:9px;background:var(--blush);border-radius:6px;overflow:hidden;}
+.bar-fill{height:100%;background:var(--rose);border-radius:6px;}
+.bar-row .val{width:52px;text-align:right;font-family:'Space Mono',monospace;font-size:0.7rem;}
+
+.progress-track{height:14px;background:var(--blush);border-radius:9px;overflow:hidden;margin:10px 0;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--rose),var(--gold));}
+
+.field{margin-bottom:14px;}
+.field label{display:block;font-size:0.75rem;font-weight:700;opacity:0.65;margin-bottom:6px;}
+.field input,.field select{width:100%;padding:11px 13px;border-radius:10px;border:1px solid var(--line);background:var(--cream);font-size:0.9rem;}
+
+.bottom-nav{display:flex;border-top:1px solid var(--line);padding-top:10px;margin-top:auto;}
+.bn-btn{flex:1;background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:0.65rem;font-weight:700;opacity:0.45;color:var(--ink);padding:6px 0;}
+.bn-btn.active{opacity:1;color:var(--wine-deep);}
+
+/* operator console */
+.op-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:22px;}
+.kpi{background:var(--cream);border:1px solid var(--line);border-radius:16px;padding:18px;}
+.kpi .lbl{font-size:0.72rem;opacity:0.6;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;}
+.kpi .val{font-family:'Fraunces',serif;font-size:1.9rem;color:var(--wine-deep);margin-top:6px;}
+.kpi .sub{font-size:0.72rem;opacity:0.55;margin-top:4px;}
+
+.op-grid{display:grid;grid-template-columns:1.2fr 0.8fr;gap:20px;}
+@media(max-width:860px){.op-grid{grid-template-columns:1fr;}}
+.fleet-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;}
+.fleet-card{background:var(--cream);border:1px solid var(--line);border-radius:12px;padding:12px;}
+.fleet-card .name{font-weight:700;font-size:0.85rem;}
+.fleet-card .loc{font-size:0.72rem;opacity:0.55;margin:3px 0 8px;}
+
+.feed-item{padding:10px 0;border-bottom:1px solid var(--line);font-size:0.8rem;display:flex;justify-content:space-between;gap:10px;}
+.feed-item .t{font-family:'Space Mono',monospace;font-size:0.68rem;opacity:0.5;white-space:nowrap;}
+
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:30px 10px;}
+.empty .ic{width:56px;height:56px;border-radius:50%;background:var(--blush);display:flex;align-items:center;justify-content:center;}
+
+.lang-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0;}
+.lang-opt{border:1.5px solid var(--line);border-radius:12px;padding:14px;text-align:center;font-weight:700;}
+.lang-opt.selected{border-color:var(--rose);background:var(--blush);color:var(--wine-deep);}
+
+::selection{background:var(--rose-soft);}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="top-tabs">
+    <div class="brand-mini"><span class="dot"></span>Rihla Link <span style="opacity:.4;font-weight:400;font-size:.8rem;">— live prototype</span></div>
+    <div class="tabs" id="mode-tabs"></div>
+    <div class="lang-switch" id="lang-switch"></div>
+  </div>
+  <div class="stage" id="root"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   RIHLA LINK — functional prototype
+   Simulated kiosk + traveler app + operator console.
+   All banking / telecom actions are simulated locally;
+   no real financial or telecom systems are contacted.
+   ========================================================= */
+
+/* ---------------- translations ---------------- */
+const I18N = {
+  en:{ dir:'ltr', welcome:"Welcome to Oman", tapToStart:"Tap to start", chooseLang:"Choose your language",
+    scanPassport:"Scan your passport", scanPassportHint:"Place the photo page face down on the scanner",
+    scanning:"Scanning…", scanned:"Passport verified", scanVisa:"Scan your visa / entry stamp",
+    scanVisaHint:"Place the visa page on the scanner", visaScanned:"Visa verified",
+    travelerName:"Name", nationality:"Nationality", tripLength:"Trip length", passportNo:"Passport no.",
+    days:"days", continue:"Continue", back:"Back", whatDoYouNeed:"What do you need today?",
+    prepaidCard:"Prepaid bank card", prepaidCardSub:"Spend anywhere, in OMR, from day one",
+    simCard:"Local SIM card", simCardSub:"Data & calls at local rates, not roaming rates",
+    choosePlan:"Choose your data plan", suggested:"Suggested for your trip", selectAmount:"Choose starting balance",
+    custom:"Custom", cardFee:"Card issuance fee", total:"Total due now", payNow:"Confirm & pay",
+    issuing:"Preparing your kiosk order…", printingCard:"Personalising your card", activatingSim:"Activating your SIM",
+    buildingTicket:"Building your welcome ticket", allSet:"You're all set", startOver:"New traveler",
+    openApp:"Open my Rihla Link app", cardNumber:"Card number", expiry:"Expires", pin:"PIN", balance:"Balance",
+    simPlan:"SIM plan", tab_kiosk:"Kiosk Display", tab_app:"Traveler App", tab_operator:"Operator Console",
+    appEmptyTitle:"No account yet", appEmptyBody:"Visit a Rihla Link kiosk at arrivals to get your card and SIM in under two minutes.",
+    simulateKiosk:"Simulate a kiosk visit", dashboard:"Dashboard", topUp:"Top up", transfer:"Transfer", expenses:"Expenses",
+    simUsage:"SIM usage", settings:"Settings", availableBalance:"Available balance", quickTopUp:"Top up card",
+    sendMoney:"Send money", recipient:"Recipient name or kiosk ID", amount:"Amount (OMR)", send:"Send transfer",
+    transferFee:"Transfer fee (0.75%)", recentActivity:"Recent activity", noActivity:"No activity yet",
+    addExpense:"Log an expense", merchant:"Merchant", category:"Category", save:"Save expense",
+    spendByCategory:"Spend by category", totalSpent:"Total spent", dataRemaining:"Data remaining",
+    ofTotal:"of", simulateDay:"Simulate a day of usage", lowData:"Running low — top up your SIM plan at any kiosk",
+    language:"Language", account:"Account", cardEnding:"Card ending", freezeCard:"Freeze card",
+    op_title:"Fleet & revenue overview", op_sub:"Live session activity across the Rihla Link network",
+    op_travelers:"Travelers served (session)", op_revenue:"Session revenue", op_projected:"Year-3 projection (deck)",
+    op_breakeven:"Break-even window", op_fleet:"Kiosk fleet", op_feed:"Live activity feed", op_online:"Online",
+    op_maint:"Maintenance", op_offline:"Offline", frozen:"Card frozen", unfreeze:"Unfreeze card",
+    toast_scanned:"Passport scanned successfully", toast_visa:"Visa verified", toast_issued:"Card & SIM ready",
+    toast_topup:"Top-up complete", toast_transfer:"Transfer sent", toast_expense:"Expense logged",
+    toast_frozen:"Card frozen", toast_unfrozen:"Card unfrozen", selectAtLeastOne:"Select at least one product to continue",
+    enterAmount:"Enter an amount", enterRecipient:"Enter a recipient", insufficientBalance:"Insufficient balance",
+  },
+  ar:{ dir:'rtl', welcome:"مرحبًا بكم في عُمان", tapToStart:"اضغط للبدء", chooseLang:"اختر لغتك",
+    scanPassport:"امسح جواز سفرك", scanPassportHint:"ضع صفحة الصورة على الماسح الضوئي",
+    scanning:"جارٍ المسح…", scanned:"تم التحقق من جواز السفر", scanVisa:"امسح التأشيرة / ختم الدخول",
+    scanVisaHint:"ضع صفحة التأشيرة على الماسح الضوئي", visaScanned:"تم التحقق من التأشيرة",
+    travelerName:"الاسم", nationality:"الجنسية", tripLength:"مدة الرحلة", passportNo:"رقم الجواز",
+    days:"أيام", continue:"متابعة", back:"رجوع", whatDoYouNeed:"ماذا تحتاج اليوم؟",
+    prepaidCard:"بطاقة مصرفية مسبقة الدفع", prepaidCardSub:"أنفق في أي مكان، بالريال العُماني، من اليوم الأول",
+    simCard:"بطاقة SIM محلية", simCardSub:"بيانات ومكالمات بأسعار محلية وليست أسعار تجوال",
+    choosePlan:"اختر باقة البيانات", suggested:"مقترح لرحلتك", selectAmount:"اختر الرصيد الأولي",
+    custom:"مبلغ آخر", cardFee:"رسوم إصدار البطاقة", total:"الإجمالي المستحق الآن", payNow:"تأكيد والدفع",
+    issuing:"جارٍ تجهيز طلبك…", printingCard:"تخصيص بطاقتك", activatingSim:"تفعيل شريحة SIM",
+    buildingTicket:"إعداد تذكرة الترحيب", allSet:"كل شيء جاهز", startOver:"مسافر جديد",
+    openApp:"افتح تطبيق Rihla Link", cardNumber:"رقم البطاقة", expiry:"تاريخ الانتهاء", pin:"الرقم السري", balance:"الرصيد",
+    simPlan:"باقة SIM", tab_kiosk:"شاشة الكشك", tab_app:"تطبيق المسافر", tab_operator:"لوحة التشغيل",
+    appEmptyTitle:"لا يوجد حساب بعد", appEmptyBody:"قم بزيارة كشك Rihla Link عند الوصول للحصول على بطاقتك وشريحتك في أقل من دقيقتين.",
+    simulateKiosk:"محاكاة زيارة الكشك", dashboard:"الرئيسية", topUp:"شحن الرصيد", transfer:"تحويل", expenses:"المصروفات",
+    simUsage:"استخدام SIM", settings:"الإعدادات", availableBalance:"الرصيد المتاح", quickTopUp:"شحن البطاقة",
+    sendMoney:"إرسال أموال", recipient:"اسم المستلم أو رقم الكشك", amount:"المبلغ (ر.ع)", send:"إرسال التحويل",
+    transferFee:"رسوم التحويل (٠٫٧٥٪)", recentActivity:"النشاط الأخير", noActivity:"لا يوجد نشاط بعد",
+    addExpense:"تسجيل مصروف", merchant:"التاجر", category:"الفئة", save:"حفظ المصروف",
+    spendByCategory:"الإنفاق حسب الفئة", totalSpent:"إجمالي الإنفاق", dataRemaining:"البيانات المتبقية",
+    ofTotal:"من", simulateDay:"محاكاة يوم من الاستخدام", lowData:"الرصيد منخفض — اشحن باقتك من أي كشك",
+    language:"اللغة", account:"الحساب", cardEnding:"البطاقة المنتهية بـ", freezeCard:"تجميد البطاقة",
+    op_title:"نظرة عامة على الأسطول والإيرادات", op_sub:"نشاط مباشر عبر شبكة أكشاك Rihla Link",
+    op_travelers:"المسافرون الذين تمت خدمتهم", op_revenue:"إيرادات الجلسة", op_projected:"توقعات السنة الثالثة",
+    op_breakeven:"فترة التعادل", op_fleet:"أسطول الأكشاك", op_feed:"سجل النشاط المباشر", op_online:"متصل",
+    op_maint:"صيانة", op_offline:"غير متصل", frozen:"البطاقة مجمدة", unfreeze:"إلغاء التجميد",
+    toast_scanned:"تم مسح جواز السفر بنجاح", toast_visa:"تم التحقق من التأشيرة", toast_issued:"البطاقة والشريحة جاهزتان",
+    toast_topup:"تم الشحن بنجاح", toast_transfer:"تم إرسال التحويل", toast_expense:"تم تسجيل المصروف",
+    toast_frozen:"تم تجميد البطاقة", toast_unfrozen:"تم إلغاء تجميد البطاقة", selectAtLeastOne:"اختر منتجًا واحدًا على الأقل للمتابعة",
+    enterAmount:"أدخل مبلغًا", enterRecipient:"أدخل اسم المستلم", insufficientBalance:"الرصيد غير كافٍ",
+  },
+  fr:{ dir:'ltr', welcome:"Bienvenue à Oman", tapToStart:"Touchez pour commencer", chooseLang:"Choisissez votre langue",
+    scanPassport:"Scannez votre passeport", scanPassportHint:"Placez la page photo face contre le scanner",
+    scanning:"Numérisation…", scanned:"Passeport vérifié", scanVisa:"Scannez votre visa / cachet d'entrée",
+    scanVisaHint:"Placez la page de visa sur le scanner", visaScanned:"Visa vérifié",
+    travelerName:"Nom", nationality:"Nationalité", tripLength:"Durée du séjour", passportNo:"N° de passeport",
+    days:"jours", continue:"Continuer", back:"Retour", whatDoYouNeed:"De quoi avez-vous besoin aujourd'hui ?",
+    prepaidCard:"Carte bancaire prépayée", prepaidCardSub:"Dépensez partout, en OMR, dès le premier jour",
+    simCard:"Carte SIM locale", simCardSub:"Data et appels à prix local, sans itinérance",
+    choosePlan:"Choisissez votre forfait data", suggested:"Suggéré pour votre séjour", selectAmount:"Choisissez le solde de départ",
+    custom:"Autre montant", cardFee:"Frais d'émission de la carte", total:"Total à payer", payNow:"Confirmer et payer",
+    issuing:"Préparation de votre commande…", printingCard:"Personnalisation de votre carte", activatingSim:"Activation de votre SIM",
+    buildingTicket:"Création de votre ticket d'accueil", allSet:"Tout est prêt", startOver:"Nouveau voyageur",
+    openApp:"Ouvrir mon appli Rihla Link", cardNumber:"Numéro de carte", expiry:"Expire", pin:"Code PIN", balance:"Solde",
+    simPlan:"Forfait SIM", tab_kiosk:"Écran du kiosque", tab_app:"Appli voyageur", tab_operator:"Console opérateur",
+    appEmptyTitle:"Aucun compte pour l'instant", appEmptyBody:"Rendez-vous à un kiosque Rihla Link à l'arrivée pour obtenir votre carte et SIM en moins de deux minutes.",
+    simulateKiosk:"Simuler une visite au kiosque", dashboard:"Tableau de bord", topUp:"Recharger", transfer:"Transférer", expenses:"Dépenses",
+    simUsage:"Usage SIM", settings:"Réglages", availableBalance:"Solde disponible", quickTopUp:"Recharger la carte",
+    sendMoney:"Envoyer de l'argent", recipient:"Nom du destinataire ou ID kiosque", amount:"Montant (OMR)", send:"Envoyer",
+    transferFee:"Frais de transfert (0,75 %)", recentActivity:"Activité récente", noActivity:"Aucune activité",
+    addExpense:"Enregistrer une dépense", merchant:"Commerçant", category:"Catégorie", save:"Enregistrer",
+    spendByCategory:"Dépenses par catégorie", totalSpent:"Total dépensé", dataRemaining:"Données restantes",
+    ofTotal:"sur", simulateDay:"Simuler une journée d'usage", lowData:"Données faibles — rechargez à un kiosque",
+    language:"Langue", account:"Compte", cardEnding:"Carte se terminant par", freezeCard:"Bloquer la carte",
+    op_title:"Aperçu flotte & revenus", op_sub:"Activité en direct du réseau Rihla Link",
+    op_travelers:"Voyageurs servis (session)", op_revenue:"Revenus de session", op_projected:"Projection année 3",
+    op_breakeven:"Seuil de rentabilité", op_fleet:"Flotte de kiosques", op_feed:"Flux d'activité", op_online:"En ligne",
+    op_maint:"Maintenance", op_offline:"Hors ligne", frozen:"Carte bloquée", unfreeze:"Débloquer la carte",
+    toast_scanned:"Passeport scanné avec succès", toast_visa:"Visa vérifié", toast_issued:"Carte et SIM prêtes",
+    toast_topup:"Recharge effectuée", toast_transfer:"Transfert envoyé", toast_expense:"Dépense enregistrée",
+    toast_frozen:"Carte bloquée", toast_unfrozen:"Carte débloquée", selectAtLeastOne:"Sélectionnez au moins un produit",
+    enterAmount:"Saisissez un montant", enterRecipient:"Saisissez un destinataire", insufficientBalance:"Solde insuffisant",
+  }
+};
+function t(key){ const d = I18N[state.lang] || I18N.en; return d[key] ?? I18N.en[key] ?? key; }
+
+/* ---------------- mock data ---------------- */
+const MOCK_TRAVELERS = [
+  {name:"Laura Fischer", nationality:"Germany"},
+  {name:"Haruto Tanaka", nationality:"Japan"},
+  {name:"Emma Wilson", nationality:"United Kingdom"},
+  {name:"Marco Rossi", nationality:"Italy"},
+  {name:"Fatima Al-Sayed", nationality:"Egypt"},
+  {name:"Wei Chen", nationality:"China"},
+  {name:"Sofia Petrova", nationality:"Russia"},
+  {name:"David Kim", nationality:"South Korea"},
+  {name:"Anaïs Dubois", nationality:"France"},
+  {name:"Arjun Mehta", nationality:"India"},
+];
+const CATEGORIES = ["Dining","Transport","Shopping","Attractions","Groceries","Other"];
+const FLEET = [
+  {id:"RL-01", loc:"Terminal 1 · Gate A Arrivals", status:"online"},
+  {id:"RL-02", loc:"Terminal 1 · Baggage Claim", status:"online"},
+  {id:"RL-03", loc:"Terminal 1 · Gate B Arrivals", status:"online"},
+  {id:"RL-04", loc:"Terminal 1 · Customs Exit", status:"maintenance"},
+  {id:"RL-05", loc:"Terminal 1 · Baggage Claim", status:"online"},
+  {id:"RL-06", loc:"Salalah Airport · Arrivals", status:"online"},
+  {id:"RL-07", loc:"Salalah Airport · Arrivals", status:"offline"},
+  {id:"RL-08", loc:"Terminal 1 · Gate A Arrivals", status:"online"},
+  {id:"RL-09", loc:"Terminal 1 · Customs Exit", status:"online"},
+  {id:"RL-10", loc:"Muscat Cruise Terminal", status:"online"},
+];
+
+/* ---------------- state ---------------- */
+let state = null;
+const DEFAULT_STATE = () => ({
+  mode:'kiosk', lang:'en',
+  kiosk:{ screen:'welcome', traveler:null, products:{card:false, sim:false}, simPlanIdx:null, topup:null, customTopup:'' },
+  account:null, // {name, nationality, tripDays, card:{number,expiry,pin,balance,frozen}, sim:{plan,dataTotalMB,dataUsedMB}}
+  activity:[], // {ts, label, amount?}
+  expenses:[],
+  operatorLedger:[], // {ts, type, amount}
+});
+
+function saveState(){
+  try{ window.storage && window.storage.set('rihla-state', JSON.stringify(state), false); }catch(e){}
+}
+async function loadState(){
+  try{
+    const r = await window.storage.get('rihla-state');
+    if(r && r.value) return JSON.parse(r.value);
+  }catch(e){}
+  return null;
+}
+function logActivity(label, amount){
+  state.activity.unshift({ts:Date.now(), label, amount});
+  state.activity = state.activity.slice(0,40);
+}
+function logRevenue(type, amount){
+  state.operatorLedger.push({ts:Date.now(), type, amount});
+}
+function fmtOMR(n){ return (Math.round(n*1000)/1000).toFixed(3) + " OMR"; }
+function fmtTime(ts){
+  const d = new Date(ts);
+  return d.toLocaleTimeString(state.lang==='ar'?'ar-OM':state.lang==='fr'?'fr-FR':'en-GB', {hour:'2-digit',minute:'2-digit'});
+}
+function showToast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(()=>el.classList.remove('show'), 2200);
+}
+
+/* ---------------- sim plans ---------------- */
+function getSimPlans(tripDays){
+  const round = n => Math.round(n*2)/2;
+  return [
+    {key:'light', label:{en:'Light',ar:'خفيفة',fr:'Léger'}[state.lang]||'Light', dataMB: 5000, minutes:100, price: round(3 + 0.6*tripDays)},
+    {key:'standard', label:{en:'Standard',ar:'قياسية',fr:'Standard'}[state.lang]||'Standard', dataMB: 15000, minutes:300, price: round(6 + 1.1*tripDays)},
+    {key:'unlimited', label:{en:'Unlimited',ar:'غير محدودة',fr:'Illimité'}[state.lang]||'Unlimited', dataMB: 30000, minutes:99999, price: round(10 + 1.6*tripDays)},
+  ];
+}
+function genCardNumber(){
+  let n = "5273";
+  for(let i=0;i<3;i++){ n += " " + String(Math.floor(1000+Math.random()*9000)); }
+  return n;
+}
+function genPin(){ return String(Math.floor(1000+Math.random()*9000)); }
+function genExpiry(tripDays){
+  const d = new Date(); d.setDate(d.getDate()+Math.max(tripDays,3)+2);
+  return String(d.getMonth()+1).padStart(2,'0')+"/"+String(d.getFullYear()).slice(2);
+}
+
+/* ================= RENDER: ROOT ================= */
+function renderTabs(){
+  const tabs = [['kiosk','tab_kiosk'],['app','tab_app'],['operator','tab_operator']];
+  document.getElementById('mode-tabs').innerHTML = tabs.map(([m,key])=>
+    `<button class="tab-btn ${state.mode===m?'active':''}" data-action="setMode" data-arg="${m}">${t(key)}</button>`
+  ).join('');
+  document.getElementById('lang-switch').innerHTML = ['en','ar','fr'].map(l=>
+    `<button class="lang-btn ${state.lang===l?'active':''}" data-action="setLang" data-arg="${l}">${l.toUpperCase()}</button>`
+  ).join('');
+}
+
+function renderRoot(){
+  document.documentElement.dir = I18N[state.lang].dir;
+  renderTabs();
+  const root = document.getElementById('root');
+  if(state.mode==='kiosk') root.innerHTML = renderKioskFrame();
+  else if(state.mode==='app') root.innerHTML = renderPhoneFrame();
+  else root.innerHTML = renderOperator();
+  saveState();
+}
+
+/* ================= KIOSK ================= */
+function renderKioskFrame(){
+  return `<div class="kiosk-frame"><div class="kiosk-screen">
+    <div class="kiosk-brand-row">
+      <div class="brand-mini" style="font-size:.95rem;"><span class="dot"></span>Rihla Link</div>
+      <div class="kiosk-clock">MUSCAT INTL · ARRIVALS</div>
+    </div>
+    ${renderKioskScreen()}
+  </div></div>`;
+}
+
+function kioskStepIndex(){
+  const order = ['welcome','passport','visa','products','simplan','cardsetup','payment','issuing','receipt'];
+  return order.indexOf(state.kiosk.screen);
+}
+function stepTrack(total, activeIdx){
+  let s='<div class="step-track">';
+  for(let i=0;i<total;i++) s += `<span class="${i<=activeIdx?'done':''}"></span>`;
+  return s+'</div>';
+}
+
+function renderKioskScreen(){
+  const k = state.kiosk;
+  switch(k.screen){
+    case 'welcome': return `
+      <div class="center-msg" style="flex:1;">
+        <div class="eyebrow">${t('chooseLang')}</div>
+        <h1 style="font-size:2.1rem;color:var(--wine-deep);margin-top:4px;">${t('welcome')}</h1>
+        <div class="lang-grid" style="width:100%;max-width:320px;">
+          ${['en','ar','fr'].map(l=>`<div class="lang-opt ${state.lang===l?'selected':''}" data-action="setLang" data-arg="${l}">${({en:'English',ar:'العربية',fr:'Français'})[l]}</div>`).join('')}
+        </div>
+        <button class="btn btn-primary" style="max-width:260px;margin-top:10px;" data-action="kioskStart">${t('tapToStart')}</button>
+      </div>`;
+
+    case 'passport': return `
+      ${stepTrack(6,0)}
+      <h2 style="font-size:1.3rem;color:var(--wine-deep);">${t('scanPassport')}</h2>
+      <p style="opacity:.6;font-size:.85rem;">${t('scanPassportHint')}</p>
+      <div class="scan-box ${k._scanning? '': (k.traveler?'done':'')}" id="scanbox">
+        ${k._scanning ? '<div class="scan-line"></div><span class="mono" style="font-size:.75rem;opacity:.7;">'+t('scanning')+'</span>' :
+          (k.traveler ? `<span class="pill pill-green">✓ ${t('scanned')}</span>` :
+          `<svg width="40" height="40" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.6" opacity=".5"/><circle cx="9" cy="12" r="2.4" stroke="currentColor" stroke-width="1.6" opacity=".5"/><path d="M14 10h4M14 14h3" stroke="currentColor" stroke-width="1.6" opacity=".5"/></svg>`) }
+      </div>
+      ${k.traveler ? `<div class="card-surface">
+        <div class="data-row"><span class="k">${t('travelerName')}</span><span class="v">${k.traveler.name}</span></div>
+        <div class="data-row"><span class="k">${t('nationality')}</span><span class="v">${k.traveler.nationality}</span></div>
+        <div class="data-row"><span class="k">${t('passportNo')}</span><span class="v">${k.traveler.passportNo}</span></div>
+        <div class="data-row"><span class="k">${t('tripLength')}</span><span class="v">${k.traveler.tripDays} ${t('days')}</span></div>
+      </div>` : ''}
+      <div style="margin-top:auto;padding-top:16px;">
+        ${!k.traveler ? `<button class="btn btn-primary" data-action="scanPassport" ${k._scanning?'disabled':''}>${k._scanning?t('scanning'):t('scanPassport')}</button>`
+          : `<button class="btn btn-primary" data-action="kioskGo" data-arg="visa">${t('continue')}</button>`}
+      </div>`;
+
+    case 'visa': return `
+      ${stepTrack(6,1)}
+      <h2 style="font-size:1.3rem;color:var(--wine-deep);">${t('scanVisa')}</h2>
+      <p style="opacity:.6;font-size:.85rem;">${t('scanVisaHint')}</p>
+      <div class="scan-box ${k._scanning?'':(k._visaDone?'done':'')}">
+        ${k._scanning ? '<div class="scan-line"></div><span class="mono" style="font-size:.75rem;opacity:.7;">'+t('scanning')+'</span>' :
+          (k._visaDone ? `<span class="pill pill-green">✓ ${t('visaScanned')}</span>` :
+          `<svg width="40" height="40" viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="2" stroke="currentColor" stroke-width="1.6" opacity=".5"/><path d="M8 10h8M8 14h5" stroke="currentColor" stroke-width="1.6" opacity=".5"/></svg>`)}
+      </div>
+      <div style="margin-top:auto;padding-top:16px;display:flex;gap:10px;">
+        <button class="btn btn-ghost" data-action="kioskGo" data-arg="passport">${t('back')}</button>
+        ${!k._visaDone ? `<button class="btn btn-primary" data-action="scanVisa" ${k._scanning?'disabled':''}>${k._scanning?t('scanning'):t('scanVisa')}</button>`
+          : `<button class="btn btn-primary" data-action="kioskGo" data-arg="products">${t('continue')}</button>`}
+      </div>`;
+
+    case 'products': return `
+      ${stepTrack(6,2)}
+      <h2 style="font-size:1.3rem;color:var(--wine-deep);">${t('whatDoYouNeed')}</h2>
+      <div style="margin-top:14px;">
+        <div class="opt-card ${k.products.card?'selected':''}" data-action="toggleProduct" data-arg="card">
+          <div class="top"><span>💳 ${t('prepaidCard')}</span><span>${k.products.card?'✓':''}</span></div>
+          <div class="sub">${t('prepaidCardSub')}</div>
+        </div>
+        <div class="opt-card ${k.products.sim?'selected':''}" data-action="toggleProduct" data-arg="sim">
+          <div class="top"><span>📶 ${t('simCard')}</span><span>${k.products.sim?'✓':''}</span></div>
+          <div class="sub">${t('simCardSub')}</div>
+        </div>
+      </div>
+      <div style="margin-top:auto;padding-top:16px;display:flex;gap:10px;">
+        <button class="btn btn-ghost" data-action="kioskGo" data-arg="visa">${t('back')}</button>
+        <button class="btn btn-primary" data-action="confirmProducts">${t('continue')}</button>
+      </div>`;
+
+    case 'simplan': {
+      const plans = getSimPlans(k.traveler.tripDays);
+      return `
+      ${stepTrack(6,3)}
+      <h2 style="font-size:1.3rem;color:var(--wine-deep);">${t('choosePlan')}</h2>
+      <p style="opacity:.6;font-size:.8rem;">${t('suggested')}: ${plans[1].label}</p>
+      <div style="margin-top:10px;">
+        ${plans.map((p,i)=>`<div class="opt-card ${k.simPlanIdx===i?'selected':''}" data-action="selectSimPlan" data-arg="${i}">
+          <div class="top"><span>${p.label} · ${(p.dataMB/1000)}GB</span><span class="price">${fmtOMR(p.price)}</span></div>
+          <div class="sub">${p.minutes>9999? '∞':p.minutes} min · ${k.traveler.tripDays} ${t('days')}</div>
+        </div>`).join('')}
+      </div>
+      <div style="margin-top:auto;padding-top:16px;display:flex;gap:10px;">
+        <button class="btn btn-ghost" data-action="kioskGo" data-arg="products">${t('back')}</button>
+        <button class="btn btn-primary" data-action="kioskGo" data-arg="${k.products.card?'cardsetup':'payment'}" ${k.simPlanIdx===null?'disabled':''}>${t('continue')}</button>
+      </div>`;
+    }
+
+    case 'cardsetup': {
+      const amounts = [50,100,200];
+      return `
+      ${stepTrack(6,4)}
+      <h2 style="font-size:1.3rem;color:var(--wine-deep);">${t('selectAmount')}</h2>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;">
+        ${amounts.map(a=>`<div class="opt-card" style="text-align:center;padding:16px 8px;${k.topup===a?'border-color:var(--rose);background:var(--blush);':''}" data-action="selectTopup" data-arg="${a}">
+          <div class="price">${a} OMR</div>
+        </div>`).join('')}
+      </div>
+      <div class="field" style="margin-top:12px;">
+        <label>${t('custom')}</label>
+        <input type="number" min="10" step="5" placeholder="OMR" value="${k.customTopup}" data-bind="customTopup">
+      </div>
+      <div style="margin-top:auto;padding-top:16px;display:flex;gap:10px;">
+        <button class="btn btn-ghost" data-action="kioskGo" data-arg="${k.products.sim?'simplan':'products'}">${t('back')}</button>
+        <button class="btn btn-primary" data-action="kioskGo" data-arg="payment" ${(!k.topup && !k.customTopup)?'disabled':''}>${t('continue')}</button>
+      </div>`;
+    }
+
+    case 'payment': {
+      const plans = k.products.sim ? getSimPlans(k.traveler.tripDays) : null;
+      const simPrice = plans && k.simPlanIdx!==null ? plans[k.simPlanIdx].price : 0;
+      const cardFee = k.products.card ? 2.5 : 0;
+      const topup = k.products.card ? (Number(k.customTopup)||k.topup||0) : 0;
+      const total = simPrice + cardFee + topup;
+      k._total = total; k._simPrice = simPrice; k._cardFee = cardFee; k._topup = topup;
+      return `
+      ${stepTrack(6,5)}
+      <h2 style="font-size:1.3rem;color:var(--wine-deep);">${t('payNow')}</h2>
+      <div class="card-surface" style="margin-top:14px;">
+        ${k.products.card ? `<div class="data-row"><span class="k">${t('quickTopUp')}</span><span class="v">${fmtOMR(topup)}</span></div>
+        <div class="data-row"><span class="k">${t('cardFee')}</span><span class="v">${fmtOMR(cardFee)}</span></div>`:''}
+        ${k.products.sim ? `<div class="data-row"><span class="k">${t('simPlan')}</span><span class="v">${fmtOMR(simPrice)}</span></div>`:''}
+        <div class="data-row" style="font-size:1rem;"><span class="k" style="opacity:1;font-weight:700;">${t('total')}</span><span class="v" style="color:var(--wine-deep);">${fmtOMR(total)}</span></div>
+      </div>
+      <div style="margin-top:auto;padding-top:16px;display:flex;gap:10px;">
+        <button class="btn btn-ghost" data-action="kioskGo" data-arg="${k.products.card?'cardsetup':'products'}">${t('back')}</button>
+        <button class="btn btn-primary" data-action="confirmPayment">${t('payNow')}</button>
+      </div>`;
+    }
+
+    case 'issuing': return `
+      <div class="center-msg" style="flex:1;">
+        <div class="spinner"></div>
+        <div style="font-weight:700;color:var(--wine-deep);">${t('issuing')}</div>
+        <div style="font-size:.8rem;opacity:.6;" class="mono">${k._issueStage||t('printingCard')}</div>
+      </div>`;
+
+    case 'receipt': {
+      const a = state.account;
+      return `
+      <div class="center-msg" style="margin-bottom:6px;">
+        <div class="pill pill-green" style="font-size:.75rem;padding:7px 14px;">✓ ${t('allSet')}</div>
+      </div>
+      <div class="ticket-mini">
+        <div class="row strong"><span>${a.name}</span><span>${a.nationality}</span></div>
+        <hr>
+        ${a.card ? `<div class="row"><span>${t('cardNumber')}</span><span class="mono">${a.card.number}</span></div>
+        <div class="row"><span>${t('expiry')}</span><span class="mono">${a.card.expiry}</span></div>
+        <div class="row"><span>${t('pin')}</span><span class="mono">${a.card.pin}</span></div>
+        <div class="row"><span>${t('balance')}</span><span class="mono">${fmtOMR(a.card.balance)}</span></div>`:''}
+        ${a.sim ? `<div class="row"><span>${t('simPlan')}</span><span>${a.sim.planLabel} · ${(a.sim.dataTotalMB/1000)}GB</span></div>`:''}
+      </div>
+      <div style="margin-top:auto;padding-top:10px;display:flex;flex-direction:column;gap:10px;">
+        <button class="btn btn-primary" data-action="openAppFromKiosk">${t('openApp')}</button>
+        <button class="btn btn-ghost" data-action="resetKiosk">${t('startOver')}</button>
+      </div>`;
+    }
+    default: return '';
+  }
+}
+
+/* ---- kiosk actions ---- */
+function kioskStart(){ state.kiosk.screen='passport'; renderRoot(); }
+function kioskGo(arg){ state.kiosk.screen=arg; renderRoot(); }
+function scanPassport(){
+  state.kiosk._scanning = true; renderRoot();
+  setTimeout(()=>{
+    const base = MOCK_TRAVELERS[Math.floor(Math.random()*MOCK_TRAVELERS.length)];
+    state.kiosk.traveler = {
+      name: base.name, nationality: base.nationality,
+      passportNo: (Math.random().toString(36).slice(2,4)+Math.floor(1000000+Math.random()*8999999)).toUpperCase(),
+      tripDays: 3 + Math.floor(Math.random()*12),
+    };
+    state.kiosk._scanning = false;
+    showToast(t('toast_scanned'));
+    renderRoot();
+  }, 1400);
+}
+function scanVisa(){
+  state.kiosk._scanning = true; renderRoot();
+  setTimeout(()=>{
+    state.kiosk._visaDone = true;
+    state.kiosk._scanning = false;
+    showToast(t('toast_visa'));
+    renderRoot();
+  }, 1200);
+}
+function toggleProduct(arg){ state.kiosk.products[arg] = !state.kiosk.products[arg]; renderRoot(); }
+function confirmProducts(){
+  const k = state.kiosk;
+  if(!k.products.card && !k.products.sim){ showToast(t('selectAtLeastOne')); return; }
+  k.screen = k.products.sim ? 'simplan' : 'cardsetup';
+  if(!k.products.card && !k.products.sim===false){} 
+  if(!k.products.sim) k.screen = 'cardsetup';
+  if(!k.products.card && k.products.sim) k.screen = 'simplan';
+  if(!k.products.card && !k.products.sim) k.screen = 'products';
+  renderRoot();
+}
+function selectSimPlan(arg){ state.kiosk.simPlanIdx = Number(arg); renderRoot(); }
+function selectTopup(arg){ state.kiosk.topup = Number(arg); state.kiosk.customTopup=''; renderRoot(); }
+function confirmPayment(){
+  const k = state.kiosk;
+  k.screen = 'issuing';
+  renderRoot();
+  const stages = [t('printingCard'), t('activatingSim'), t('buildingTicket')];
+  let i = 0;
+  k._issueStage = stages[0];
+  const iv = setInterval(()=>{
+    i++;
+    if(i < stages.length){ k._issueStage = stages[i]; renderRoot(); }
+    else{
+      clearInterval(iv);
+      finishIssuing();
+    }
+  }, 750);
+}
+function finishIssuing(){
+  const k = state.kiosk;
+  const traveler = k.traveler;
+  let card = null, sim = null;
+  if(k.products.card){
+    card = { number: genCardNumber(), expiry: genExpiry(traveler.tripDays), pin: genPin(),
+      balance: (Number(k.customTopup)||k.topup||0), frozen:false };
+    logRevenue('card_fee', 2.5);
+  }
+  if(k.products.sim){
+    const plans = getSimPlans(traveler.tripDays);
+    const p = plans[k.simPlanIdx];
+    sim = { planLabel:p.label, dataTotalMB:p.dataMB, dataUsedMB:0, minutes:p.minutes };
+    logRevenue('sim_commission', p.price*0.12);
+  }
+  state.account = { name:traveler.name, nationality:traveler.nationality, tripDays:traveler.tripDays, card, sim };
+  logActivity((state.lang==='ar'?'إصدار كشك جديد لـ ':'New kiosk issuance for ') + traveler.name);
+  showToast(t('toast_issued'));
+  k.screen = 'receipt';
+  renderRoot();
+}
+function resetKiosk(){
+  state.kiosk = DEFAULT_STATE().kiosk;
+  renderRoot();
+}
+function openAppFromKiosk(){
+  state.mode = 'app';
+  state.appScreen = 'dashboard';
+  resetKiosk();
+}
+
+/* ================= PHONE APP ================= */
+function renderPhoneFrame(){
+  return `<div class="phone-frame"><div class="phone-screen">
+    <div class="phone-notch"></div>
+    <div class="phone-body">${renderAppBody()}</div>
+  </div></div>`;
+}
+function renderAppBody(){
+  if(!state.account){
+    return `<div class="empty">
+      <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><rect x="4" y="2" width="16" height="20" rx="3" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="18" r="1" fill="currentColor"/></svg></div>
+      <h3 style="font-size:1.1rem;color:var(--wine-deep);">${t('appEmptyTitle')}</h3>
+      <p style="font-size:.85rem;opacity:.65;max-width:260px;">${t('appEmptyBody')}</p>
+      <button class="btn btn-primary" style="max-width:220px;" data-action="setMode" data-arg="kiosk">${t('simulateKiosk')}</button>
+    </div>`;
+  }
+  const scr = state.appScreen || 'dashboard';
+  let body = '';
+  if(scr==='dashboard') body = renderAppDashboard();
+  else if(scr==='transfer') body = renderAppTransfer();
+  else if(scr==='expenses') body = renderAppExpenses();
+  else if(scr==='sim') body = renderAppSim();
+  else if(scr==='settings') body = renderAppSettings();
+  return `<div style="flex:1;display:flex;flex-direction:column;">${body}</div>
+  <div class="bottom-nav">
+    ${navBtn('dashboard','🏠',t('dashboard'))}
+    ${navBtn('transfer','↔️',t('transfer'))}
+    ${navBtn('expenses','🧾',t('expenses'))}
+    ${navBtn('sim','📶',t('simUsage'))}
+    ${navBtn('settings','⚙️',t('settings'))}
+  </div>`;
+}
+function navBtn(key, ic, label){
+  const active = (state.appScreen||'dashboard')===key;
+  return `<button class="bn-btn ${active?'active':''}" data-action="appGo" data-arg="${key}"><span>${ic}</span>${label}</button>`;
+}
+function renderAppDashboard(){
+  const a = state.account;
+  return `
+  <div class="app-header"><h3 style="color:var(--wine-deep);">${t('dashboard')}</h3><span class="pill pill-wine">${a.name.split(' ')[0]}</span></div>
+  ${a.card ? `<div class="balance-card">
+    <div style="font-size:.72rem;opacity:.8;">${t('availableBalance')} ${a.card.frozen?`· <span style="color:#ffd6e2">${t('frozen')}</span>`:''}</div>
+    <div class="amt">${fmtOMR(a.card.balance)}</div>
+    <div style="display:flex;justify-content:space-between;margin-top:14px;font-size:.75rem;opacity:.85;" class="mono">
+      <span>•••• ${a.card.number.slice(-4)}</span><span>${a.card.expiry}</span>
+    </div>
+  </div>` : ''}
+  <div class="quick-actions">
+    <button class="qa-btn" data-action="appGo" data-arg="topup"><span class="ic">＋</span>${t('topUp')}</button>
+    <button class="qa-btn" data-action="appGo" data-arg="transfer"><span class="ic">↔️</span>${t('transfer')}</button>
+    <button class="qa-btn" data-action="appGo" data-arg="expenses"><span class="ic">🧾</span>${t('expenses')}</button>
+    <button class="qa-btn" data-action="toggleFreeze"><span class="ic">${a.card&&a.card.frozen?'🔓':'🔒'}</span>${a.card&&a.card.frozen?t('unfreeze'):t('freezeCard')}</button>
+  </div>
+  ${state.appScreen==='topup' ? renderTopupPanel() : ''}
+  <h4 style="font-size:.85rem;margin:14px 0 4px;color:var(--wine-deep);">${t('recentActivity')}</h4>
+  <div class="card-surface" style="flex:1;overflow:auto;">
+    ${state.activity.length===0 ? `<div style="opacity:.5;font-size:.82rem;padding:10px 0;">${t('noActivity')}</div>` :
+      state.activity.slice(0,8).map(item=>`<div class="list-item"><div><div>${item.label}</div><div class="meta">${fmtTime(item.ts)}</div></div>${item.amount!==undefined? `<div class="mono" style="font-weight:700;color:${item.amount<0?'var(--red)':'var(--green)'}">${item.amount<0?'':'+'}${fmtOMR(item.amount)}</div>`:''}</div>`).join('')}
+  </div>`;
+}
+function renderTopupPanel(){
+  return `<div class="card-surface" style="margin-top:10px;">
+    <div style="font-size:.8rem;font-weight:700;margin-bottom:8px;">${t('quickTopUp')}</div>
+    <div class="btn-row">
+      <button class="btn btn-outline" data-action="appTopUp" data-arg="20">+20</button>
+      <button class="btn btn-outline" data-action="appTopUp" data-arg="50">+50</button>
+      <button class="btn btn-outline" data-action="appTopUp" data-arg="100">+100</button>
+    </div>
+  </div>`;
+}
+function renderAppTransfer(){
+  return `
+  <div class="app-header"><h3 style="color:var(--wine-deep);">${t('sendMoney')}</h3></div>
+  <form data-form="transfer">
+    <div class="field"><label>${t('recipient')}</label><input name="recipient" type="text" placeholder="e.g. Marco R. · RL-04" required></div>
+    <div class="field"><label>${t('amount')}</label><input name="amount" type="number" min="1" step="0.5" placeholder="0.000" required></div>
+    <p style="font-size:.72rem;opacity:.55;">${t('transferFee')}</p>
+    <button class="btn btn-primary" type="submit">${t('send')}</button>
+  </form>`;
+}
+function renderAppExpenses(){
+  const a = state.account;
+  const total = state.expenses.reduce((s,e)=>s+e.amount,0);
+  const byCat = {};
+  state.expenses.forEach(e=>{ byCat[e.category] = (byCat[e.category]||0)+e.amount; });
+  const maxCat = Math.max(1, ...Object.values(byCat));
+  return `
+  <div class="app-header"><h3 style="color:var(--wine-deep);">${t('expenses')}</h3></div>
+  <form data-form="expense" class="card-surface" style="margin-bottom:12px;">
+    <div class="field" style="margin-bottom:8px;"><label>${t('merchant')}</label><input name="merchant" type="text" placeholder="e.g. Muttrah Souq" required></div>
+    <div style="display:flex;gap:8px;">
+      <div class="field" style="flex:1;margin-bottom:8px;"><label>${t('category')}</label>
+        <select name="category">${CATEGORIES.map(c=>`<option>${c}</option>`).join('')}</select>
+      </div>
+      <div class="field" style="flex:1;margin-bottom:8px;"><label>${t('amount')}</label><input name="amount" type="number" min="0.1" step="0.1" placeholder="0.000" required></div>
+    </div>
+    <button class="btn btn-secondary" type="submit">${t('save')}</button>
+  </form>
+  <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;">
+    <span style="font-size:.8rem;font-weight:700;">${t('spendByCategory')}</span>
+    <span class="mono" style="font-size:.8rem;">${t('totalSpent')}: ${fmtOMR(total)}</span>
+  </div>
+  <div class="card-surface" style="margin-bottom:10px;">
+    ${Object.keys(byCat).length===0 ? `<div style="opacity:.5;font-size:.8rem;">${t('noActivity')}</div>` :
+      Object.entries(byCat).map(([c,v])=>`<div class="bar-row"><span class="lbl">${c}</span><div class="bar-track"><div class="bar-fill" style="width:${(v/maxCat*100).toFixed(0)}%"></div></div><span class="val">${v.toFixed(1)}</span></div>`).join('')}
+  </div>
+  <div class="card-surface" style="flex:1;overflow:auto;">
+    ${state.expenses.length===0 ? `<div style="opacity:.5;font-size:.8rem;">${t('noActivity')}</div>` :
+      state.expenses.slice().reverse().map(e=>`<div class="list-item"><div><div>${e.merchant}</div><div class="meta">${e.category} · ${fmtTime(e.ts)}</div></div><div class="mono" style="font-weight:700;">-${fmtOMR(e.amount)}</div></div>`).join('')}
+  </div>`;
+}
+function renderAppSim(){
+  const a = state.account;
+  if(!a.sim){
+    return `<div class="empty"><p style="font-size:.85rem;opacity:.65;">${t('appEmptyBody')}</p></div>`;
+  }
+  const pct = Math.max(0, 100 - (a.sim.dataUsedMB/a.sim.dataTotalMB*100));
+  const low = pct < 20;
+  return `
+  <div class="app-header"><h3 style="color:var(--wine-deep);">${t('simUsage')}</h3></div>
+  <div class="card-surface">
+    <div style="font-size:.8rem;font-weight:700;">${a.sim.planLabel} ${t('simPlan')}</div>
+    <div style="font-size:.75rem;opacity:.6;margin-bottom:8px;">${t('dataRemaining')}: ${((a.sim.dataTotalMB-a.sim.dataUsedMB)/1000).toFixed(2)}GB ${t('ofTotal')} ${(a.sim.dataTotalMB/1000)}GB</div>
+    <div class="progress-track"><div class="progress-fill" style="width:${pct.toFixed(0)}%;${low?'filter:hue-rotate(-25deg);':''}"></div></div>
+    ${low ? `<div class="pill pill-red" style="margin-top:8px;">${t('lowData')}</div>` : ''}
+  </div>
+  <button class="btn btn-outline" style="margin-top:14px;" data-action="appSimulateDay">${t('simulateDay')}</button>`;
+}
+function renderAppSettings(){
+  const a = state.account;
+  return `
+  <div class="app-header"><h3 style="color:var(--wine-deep);">${t('settings')}</h3></div>
+  <div class="card-surface" style="margin-bottom:12px;">
+    <div style="font-size:.8rem;font-weight:700;margin-bottom:8px;">${t('language')}</div>
+    <div class="lang-grid">
+      ${['en','ar','fr'].map(l=>`<div class="lang-opt ${state.lang===l?'selected':''}" data-action="setLang" data-arg="${l}">${({en:'English',ar:'العربية',fr:'Français'})[l]}</div>`).join('')}
+    </div>
+  </div>
+  <div class="card-surface">
+    <div style="font-size:.8rem;font-weight:700;margin-bottom:8px;">${t('account')}</div>
+    <div class="data-row"><span class="k">${t('travelerName')}</span><span class="v">${a.name}</span></div>
+    <div class="data-row"><span class="k">${t('nationality')}</span><span class="v">${a.nationality}</span></div>
+    <div class="data-row"><span class="k">${t('tripLength')}</span><span class="v">${a.tripDays} ${t('days')}</span></div>
+    ${a.card ? `<div class="data-row"><span class="k">${t('cardEnding')}</span><span class="v mono">•••• ${a.card.number.slice(-4)}</span></div>`:''}
+  </div>`;
+}
+
+/* ---- app actions ---- */
+function appGo(arg){ state.appScreen = arg; renderRoot(); }
+function appTopUp(arg){
+  const amt = Number(arg);
+  state.account.card.balance += amt;
+  logActivity(t('quickTopUp'), amt);
+  logRevenue('app_topup_volume', amt);
+  showToast(t('toast_topup'));
+  state.appScreen = 'dashboard';
+  renderRoot();
+}
+function toggleFreeze(){
+  const c = state.account.card;
+  c.frozen = !c.frozen;
+  showToast(c.frozen ? t('toast_frozen') : t('toast_unfrozen'));
+  renderRoot();
+}
+function submitTransfer(form){
+  const recipient = form.get('recipient').trim();
+  const amount = Number(form.get('amount'));
+  if(!recipient){ showToast(t('enterRecipient')); return; }
+  if(!amount || amount<=0){ showToast(t('enterAmount')); return; }
+  const fee = amount*0.0075;
+  const total = amount+fee;
+  if(!state.account.card || state.account.card.balance < total){ showToast(t('insufficientBalance')); return; }
+  state.account.card.balance -= total;
+  logActivity((state.lang==='ar'?'تحويل إلى ':'Transfer to ')+recipient, -total);
+  logRevenue('transfer_fee', fee);
+  showToast(t('toast_transfer'));
+  state.appScreen = 'dashboard';
+  renderRoot();
+}
+function submitExpense(form){
+  const merchant = form.get('merchant').trim();
+  const category = form.get('category');
+  const amount = Number(form.get('amount'));
+  if(!merchant || !amount) return;
+  state.expenses.push({merchant, category, amount, ts:Date.now()});
+  if(state.account.card) state.account.card.balance = Math.max(0, state.account.card.balance-amount);
+  logActivity(merchant + ' · ' + category, -amount);
+  showToast(t('toast_expense'));
+  renderRoot();
+}
+function appSimulateDay(){
+  const sim = state.account.sim;
+  if(!sim) return;
+  const used = Math.min(sim.dataTotalMB - sim.dataUsedMB, 300 + Math.random()*900);
+  sim.dataUsedMB += used;
+  logActivity((state.lang==='ar'?'استخدام بيانات يومي: ':'Daily data usage: ')+ (used/1000).toFixed(2)+'GB');
+  renderRoot();
+}
+
+/* ================= OPERATOR CONSOLE ================= */
+function renderOperator(){
+  const revenue = state.operatorLedger.reduce((s,e)=>s+e.amount,0);
+  const travelers = state.operatorLedger.filter(e=>e.type==='card_fee'||e.type==='sim_commission').length ? 1 : 0;
+  const served = state.account ? 1 : 0;
+  return `<div class="op-console">
+    <div class="eyebrow">${t('op_title')}</div>
+    <h2 style="color:var(--wine-deep);margin:6px 0 20px;font-size:1.5rem;">${t('op_sub')}</h2>
+    <div class="op-kpis">
+      <div class="kpi"><div class="lbl">${t('op_travelers')}</div><div class="val">${served}</div></div>
+      <div class="kpi"><div class="lbl">${t('op_revenue')}</div><div class="val">${fmtOMR(revenue)}</div></div>
+      <div class="kpi"><div class="lbl">${t('op_projected')}</div><div class="val" style="font-size:1.4rem;">247K–375K</div><div class="sub">OMR · Year 3</div></div>
+      <div class="kpi"><div class="lbl">${t('op_breakeven')}</div><div class="val" style="font-size:1.4rem;">18–24</div><div class="sub">months</div></div>
+    </div>
+    <div class="op-grid">
+      <div>
+        <h4 style="color:var(--wine-deep);margin-bottom:10px;">${t('op_fleet')}</h4>
+        <div class="fleet-grid">
+          ${FLEET.map(f=>`<div class="fleet-card">
+            <div class="name">${f.id}</div>
+            <div class="loc">${f.loc}</div>
+            <span class="pill ${f.status==='online'?'pill-green':f.status==='maintenance'?'pill-amber':'pill-red'}">${f.status==='online'?t('op_online'):f.status==='maintenance'?t('op_maint'):t('op_offline')}</span>
+          </div>`).join('')}
+        </div>
+      </div>
+      <div>
+        <h4 style="color:var(--wine-deep);margin-bottom:10px;">${t('op_feed')}</h4>
+        <div class="card-surface" style="max-height:420px;overflow:auto;">
+          ${state.activity.length===0 && state.operatorLedger.length===0 ? `<div style="opacity:.5;font-size:.82rem;">${t('noActivity')}</div>` :
+            state.activity.slice(0,20).map(a=>`<div class="feed-item"><span>${a.label}</span><span class="t">${fmtTime(a.ts)}</span></div>`).join('')}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ================= GLOBAL ACTIONS / EVENTS ================= */
+function setMode(arg){ state.mode = arg; renderRoot(); }
+function setLang(arg){ state.lang = arg; renderRoot(); }
+
+const ACTIONS = {
+  setMode, setLang, kioskStart, kioskGo, scanPassport, scanVisa, toggleProduct, confirmProducts,
+  selectSimPlan, selectTopup, confirmPayment, resetKiosk, openAppFromKiosk,
+  appGo, appTopUp, toggleFreeze, appSimulateDay,
+};
+
+document.addEventListener('click', (e)=>{
+  const el = e.target.closest('[data-action]');
+  if(!el) return;
+  const action = el.dataset.action;
+  const arg = el.dataset.arg;
+  if(ACTIONS[action]) ACTIONS[action](arg, el);
+});
+document.addEventListener('input', (e)=>{
+  const el = e.target.closest('[data-bind]');
+  if(!el) return;
+  const key = el.dataset.bind;
+  if(key==='customTopup'){ state.kiosk.customTopup = el.value; state.kiosk.topup = null; }
+});
+document.addEventListener('submit', (e)=>{
+  const form = e.target.closest('form[data-form]');
+  if(!form) return;
+  e.preventDefault();
+  const kind = form.dataset.form;
+  const fd = new FormData(form);
+  if(kind==='transfer') submitTransfer(fd);
+  else if(kind==='expense') submitExpense(fd);
+});
+
+/* ================= INIT ================= */
+(async function init(){
+  const loaded = await loadState();
+  state = loaded ? Object.assign(DEFAULT_STATE(), loaded, {kiosk: Object.assign(DEFAULT_STATE().kiosk, loaded.kiosk||{})}) : DEFAULT_STATE();
+  // never resume mid-scan / mid-issuing across reloads
+  if(['issuing'].includes(state.kiosk.screen)) state.kiosk.screen = 'payment';
+  state.kiosk._scanning = false;
+  renderRoot();
+})();
+</script>
+</body>
+</html>
